@@ -1,0 +1,128 @@
+# Coding Stats rework: discussion and open questions
+
+Status: proposal, 2026-12-27. Nothing here is approved to build.
+
+## Why rework it
+
+Coding Stats shows how many hours were coded. Its new purpose has three parts:
+
+1. **Help you work the way you decided to.** Whoever hosts it sets their hours and limits. It shows whether they kept to them, so it helps prevent burnout. Most coding dashboards quietly reward doing more; this one should be able to reward stopping.
+2. **Be the evidence behind the writing.** The daily stand-up says what happened each day and the Code with Cesar blog looks back on the week. Coding Stats adds where the time went, automatically.
+3. **Credit work to the right project.** Agents create one-off folders that WakaTime counts as separate projects.
+
+## How it works today
+
+- WakaTime collects the activity. A GitHub Actions job every 45 minutes or so asks the site to fetch today's data into Supabase. Another fetches yesterday again at 01:01 UTC, once the day is final.
+- The site reads Supabase. The dashboard is public. Project pages, iterations and the data behind them are for the owner only (since 2026-12-27).
+- Activity comes from more than one Mac.
+
+### How big is the attribution problem?
+
+Last 30 days, 154.6 hours, measured 2026-12-27:
+
+| Group                                                                  | Hours       | Share        |
+| ---------------------------------------------------------------------- | ----------- | ------------ |
+| `scratch-<date>-<id>` folders                                          | 2.9         | 2%           |
+| Review folders (`review`, `rev1`, `rev2`, `codex-review`, `rev-codex`) | 1.3         | 1%           |
+| Catch-alls (`code`, "empty project")                                   | 2.7         | 2%           |
+| **Total**                                                              | **about 7** | **about 4%** |
+
+Separately, one project can appear under two names, such as `khun-speak` and `khun-speak-app`.
+
+This is a small share, so it doesn't justify a new collector by itself. The goals feature might.
+
+## Proposal
+
+Each step is useful alone, and the work can stop after any of them.
+
+### 1. Merge names inside Coding Stats
+
+A table maps stray names to projects, applied when data is read. It fixes past data too, needs no new collection, and shows how much of the problem is left. WakaTime's own `[projectmap]` setting can also rename folders by path before anything is sent, but only from then on.
+
+### 2. Goals and a weekly verdict
+
+- Settings for the host: working hours, days off, a daily maximum, time zone.
+- One main number: the share of time inside the chosen hours. Late nights and worked days off are shown plainly.
+- A weekly verdict: did you keep the deal you made with yourself?
+
+A dashboard only tells you afterwards. A nudge at the end of the day needs something on the Mac, and comes later if at all.
+
+### 3. One small summary for the other sites
+
+Coding Stats publishes one compact summary per day and per week: hours by project, time inside and outside the chosen hours, and the verdict. Both sites read that and nothing else.
+
+- **Blog:** a chart of the week's hours by project on each Sunday entry, saved with the entry so it never changes later.
+- **Stand-up:** yesterday's hours beside each project. Its design rules currently say no stats, so that needs a decision first.
+- **Links back:** each links to the matching day or week in Coding Stats.
+
+Hours are context, not a score. A 20-minute fix can matter more than a 10-hour slog.
+
+### 4. Our own collector, beside WakaTime
+
+1. WakaTime's command line tool can send heartbeats to a second address (`[api_urls]`). A small collector on the Mac saves them in SQLite.
+2. Every hour a script credits stray folders to their parent project and sends clean totals to Supabase. It redoes the last two days each time, which replaces the daily check.
+3. The site keeps reading Supabase, so it doesn't matter that the laptop sleeps or changes address.
+
+Why on the Mac: the agents' session records are there, and they may show which project a folder came from.
+
+Run both for a few weeks and compare. Replace WakaTime only if ours is better.
+
+**Costs:** we turn heartbeats into hours ourselves, every Mac needs a collector, and it is one more thing to keep running.
+
+## Options considered
+
+| Option                                         | Recommendation                        | Why                                                                                            |
+| ---------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Merge names only                               | Do first                              | Cheap, and fixes past data                                                                     |
+| Local collector, then Supabase                 | Do later, beside WakaTime             | Best clues for attribution, and raw data for goals                                             |
+| Heartbeats straight to a remote database       | No                                    | Loses the clues that exist only on the Mac                                                     |
+| Replace WakaTime now                           | No                                    | Risks gaps before ours is proven                                                               |
+| Store the data in this GitHub repo             | No                                    | The repo is public, so file names would be too, and hourly commits would each trigger a deploy |
+| Site reads the laptop's database directly      | No                                    | The laptop isn't always on and its address changes                                             |
+| Self-host Wakapi, a WakaTime-compatible server | Look at it before writing a collector | It can run beside WakaTime, but we'd still add the attribution ourselves                       |
+
+## Token efficiency
+
+A requirement for building it and for running it.
+
+**Running**
+
+- No AI in collecting, cleaning, goals or charts. They are plain scripts with fixed rules, so the hourly job costs no tokens.
+- The stand-up and blog agents get the finished summary, never raw heartbeats or the full API responses. One week of the current summaries API is about 100 KB; aim for under 2 KB a day.
+- Charts are drawn by code from the summary. The agent only writes words about them.
+- A folder the rules can't place goes on a short list for the owner to settle once. The answer becomes a rule.
+
+**Building**
+
+- One step per session, starting from this document instead of the old conversation.
+- Settle the open questions for a step before any code.
+- Test against a small saved sample of data, not live responses.
+- Skip a step if the one before it already solved the problem.
+
+## Privacy
+
+- Project names and hours may be public. File names and branches are for the owner only, in the site, the database and any summary.
+- The summary for the other sites includes only projects marked public. The stand-up's `projects.json` already holds such a list; keep one list, not three.
+- Raw heartbeats stay on the Mac. Only totals leave it.
+
+## Open questions
+
+**To decide**
+
+1. What are the goals: hours per day, allowed times, days off, or all three?
+2. Does an agent working while you're away count as your time? Suggested: no, show it separately.
+3. Is the weekly verdict public or private? Suggested: private first.
+4. Should the stand-up show hours, given its "no stats" rule?
+5. Is "customizable by the host" about people running their own copy, or several people sharing one site? Suggested: own copy only.
+6. Which project names should merge?
+
+**To find out**
+
+1. What creates the `scratch-<date>-<id>` folders, and do session records link them to a parent project?
+2. Can heartbeats tell a person's time from an agent's reliably enough for goals?
+3. Do heartbeats sent to a second address wait and retry if the collector is down?
+4. Can heartbeats reproduce WakaTime's AI line and token numbers, or do those still have to come from WakaTime?
+
+## Suggested first session
+
+Decide which names merge and what the goals are, then build step 1 only. Before planning step 4, answer the first two "to find out" questions with a short, read-only look at the Mac.
