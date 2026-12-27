@@ -11,26 +11,37 @@ export const getProjectFiles = (summaries: SummariesResult) => {
   ].filter((file) => !file.includes('node_modules') && !file.includes('generated'))
 }
 
+type Entity = SummariesResult['data'][number]['entities'][number]
+
+const AGENTS_AND_APPS = 'Agents and apps'
+const OTHER_FILES = 'Other files'
+
+/** Where an entity sits in the chart: a path, with `/` between levels. */
+const getTreePath = ({ name, type }: Entity, projectName: string) => {
+  // Agent sessions and app windows have a title instead of a file path.
+  if (type === 'app') {
+    const agent = /^(Claude|Codex)( [0-9a-f]{8}-| rollout-|$)/.exec(name)?.[1]
+    // A title can hold a path. Swap its slashes so it stays one block.
+    return `${AGENTS_AND_APPS}/${agent ? `${agent} sessions` : name.replaceAll('/', '∕')}`
+  }
+  const folder = `/${projectName}/`
+  const start = name.indexOf(folder)
+  if (start === -1) return `${OTHER_FILES}/${name.split('/').at(-1)}`
+  return name.slice(start + folder.length)
+}
+
 export const createProjectFileToTimeDict = (
   summaries: SummariesResult,
   projectName: string | undefined,
 ) => {
-  // Without a project name the `${projectName}/` split below yields a literal
-  // "undefined/" delimiter and garbage keys, so bail to an empty dict instead.
   if (!summaries.data || !projectName) return {}
-  const projectFiles = getProjectFiles(summaries)
+  const projectFiles = new Set(getProjectFiles(summaries))
   const filesToTimeDict: Record<string, number> = {}
   summaries.data.forEach((summary) => {
     summary.entities.forEach((entity) => {
-      if (!projectFiles.includes(entity.name)) {
-        return
-      }
-      if (filesToTimeDict[entity.name.split(`${projectName}/`)[1]] === undefined) {
-        return (filesToTimeDict[entity.name.split(`${projectName}/`)[1]] =
-          entity.total_seconds / secPerHour)
-      }
-      return (filesToTimeDict[entity.name.split(`${projectName}/`)[1]] +=
-        entity.total_seconds / secPerHour)
+      if (!projectFiles.has(entity.name)) return
+      const path = getTreePath(entity, projectName)
+      filesToTimeDict[path] = (filesToTimeDict[path] ?? 0) + entity.total_seconds / secPerHour
     })
   })
   return filesToTimeDict
