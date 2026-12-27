@@ -11,6 +11,7 @@ const PUBLIC_API_ROUTES = [
   '/api/supabase/profiles', // checks its own session
   '/api/supabase/summaries',
   '/api/webhooks/shortcut',
+  '/api/weekly-summary',
 ]
 
 const isUnder = (routeId: string, base: string) =>

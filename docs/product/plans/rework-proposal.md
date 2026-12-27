@@ -1,6 +1,11 @@
 # Coding Stats rework: discussion and open questions
 
-Status: proposal, 2026-12-27. Nothing here is approved to build.
+Status: step 1 and the blog half of step 3 were built on 2026-12-28. The rest is a proposal, not approved to build.
+
+- Names merge in `src/lib/helpers/projectNames.ts`, a short list in code instead of a table. Folders with no project become "Odds and ends".
+- `/api/weekly-summary?end=YYYY-MM-DD` gives the week for the blog: project names and hours, and whether the week is final.
+- The nightly job also repairs any of the last seven days that an earlier run missed.
+- The stand-up shows no hours. Its "no stats" rule stays, and it goes out before the day's final numbers are in.
 
 ## Why rework it
 

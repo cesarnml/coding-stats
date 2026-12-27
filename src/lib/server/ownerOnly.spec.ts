@@ -38,6 +38,7 @@ describe('isOwnerOnlyRoute', () => {
       '/api/supabase/profiles',
       '/api/supabase/summaries',
       '/api/webhooks/shortcut',
+      '/api/weekly-summary',
       '/login',
       '/login-redirect',
     ])
