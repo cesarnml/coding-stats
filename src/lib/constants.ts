@@ -35,7 +35,6 @@ export const WakaToShortcutApiRange = {
   [WakaApiRange.Last_7_Days_From_Yesterday]: 7,
   [WakaApiRange.Last_14_Days]: 13,
   [WakaApiRange.Last_30_Days]: 29,
-  [WakaApiRange.This_Week]: 6,
 } as const
 
 export type WakaToShortcutApiRange = typeof WakaToShortcutApiRange

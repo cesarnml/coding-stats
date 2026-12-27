@@ -47,6 +47,18 @@ describe('resolveSummariesDateRange', () => {
     expect(resolveSummariesDateRange(range, null, null)).toEqual({ rangeStart, rangeEnd })
   })
 
+  it.each([
+    ['a Monday', '2024-03-11T00:00:00Z', '2024-03-11', '2024-03-11'],
+    ['a Friday', '2024-03-15T12:00:00Z', '2024-03-11', '2024-03-15'],
+    ['a Sunday', '2024-03-17T23:59:00Z', '2024-03-11', '2024-03-17'],
+  ])('starts This Week on Monday, on %s', (_, now, rangeStart, rangeEnd) => {
+    vi.setSystemTime(new Date(now))
+    expect(resolveSummariesDateRange(WakaApiRange.This_Week, null, null)).toEqual({
+      rangeStart,
+      rangeEnd,
+    })
+  })
+
   it('ends yesterday for Yesterday range', () => {
     const { rangeStart, rangeEnd } = resolveSummariesDateRange(WakaApiRange.Yesterday, null, null)
     expect(rangeStart).toBe('2024-03-14')

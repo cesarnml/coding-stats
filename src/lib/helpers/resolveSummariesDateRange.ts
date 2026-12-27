@@ -15,6 +15,10 @@ export function resolveSummariesDateRange(
 
 function relativeDays(range: string) {
   const today = dayjs.utc()
+  if (range === WakaApiRange.This_Week) {
+    const daysSinceMonday = (today.day() + 6) % 7
+    return [today.subtract(daysSinceMonday, 'd'), today]
+  }
   if (range === WakaApiRange.This_Month) return [today.startOf('month'), today]
   if (range === WakaApiRange.Last_Month) {
     const lastMonth = today.startOf('month').subtract(1, 'month')
