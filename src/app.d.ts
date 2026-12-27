@@ -22,6 +22,8 @@ declare global {
       supabase: SupabaseClient<Database, 'public'>
       getSession(): Promise<Session | null>
       getProfile(): Promise<SupaProfile | null>
+      /** Whether the signed-in user owns this copy of the site. */
+      getIsOwner(): Promise<boolean>
       getProjects(): Promise<SupaProject[] | null>
     }
     interface PageData {

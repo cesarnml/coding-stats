@@ -47,6 +47,12 @@ Sign-in uses Supabase Auth with GitHub OAuth. New users get a `public.profiles` 
 
 **Local setup:** Copy `supabase/config.toml.example` to `supabase/config.toml` (gitignored). Set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` from CodingStatsDev, then `supabase start` (or `pnpm dev:fresh` / `pnpm dev:resume`).
 
+**Set the owner:** project pages, iterations and the data behind them are only for the site's owner. Everyone else gets the public dashboard. After your first sign-in, run this once in the Supabase SQL editor (and again after a local reset):
+
+```sql
+INSERT INTO public.site_owner (user_id) VALUES ('<your-auth-users-uuid>');
+```
+
 **Apply DB migrations to hosted Supabase:** from a linked project, `supabase db push --linked` (after P5.01 migration is merged).
 
 **Existing user without a profile row** (one-off, no backfill script):

@@ -8,6 +8,7 @@ import { createServerClient } from '@supabase/ssr'
 import { redirect, type Handle, type HandleServerError } from '@sveltejs/kit'
 import { sequence } from '@sveltejs/kit/hooks'
 import type { Database } from '$lib/database.types'
+import { guardOwnerOnly } from '$lib/server/ownerOnly'
 import { dedupeProjectsByName } from '$lib/supabase/projects'
 import type { Session } from '@supabase/supabase-js'
 import type { DataContainer } from '$lib/constants'
@@ -75,6 +76,14 @@ const supabaseHandle: Handle = async ({ event, resolve }) => {
     return profile
   }
 
+  event.locals.getIsOwner = async () => {
+    if (!(await event.locals.getSession())) return false
+
+    const { data, error } = await event.locals.supabase.rpc('is_owner')
+    if (error) console.error('Owner check failed:', error.message)
+    return data === true
+  }
+
   event.locals.getProjects = async (session?: Session) => {
     const existingSession = session ?? (await event.locals.getSession())
 
@@ -101,6 +110,9 @@ const supabaseHandle: Handle = async ({ event, resolve }) => {
   if (!profile && event.url.pathname === '/account') {
     throw redirect(303, '/login')
   }
+
+  const blocked = await guardOwnerOnly(event)
+  if (blocked) return blocked
 
   return resolve(event)
 }
