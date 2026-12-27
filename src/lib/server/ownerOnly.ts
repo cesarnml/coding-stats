@@ -10,6 +10,7 @@ const PUBLIC_API_ROUTES = [
   '/api/supabase/durations-by-language',
   '/api/supabase/profiles', // checks its own session
   '/api/supabase/summaries',
+  '/api/total-time',
   '/api/webhooks/shortcut',
   '/api/weekly-summary',
 ]

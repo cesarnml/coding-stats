@@ -26,6 +26,12 @@ export const toProjectName = (name: string): string => {
   return UNSORTED.some((pattern) => pattern.test(name)) ? UNSORTED_PROJECT : name
 }
 
+/** Every folder WakaTime may have filed a project's time under. */
+export const foldersOf = (project: string): string[] => [
+  project,
+  ...Object.keys(ALIASES).filter((folder) => ALIASES[folder] === project),
+]
+
 type ProjectTime = { name: string; total_seconds: number }
 
 /** One entry per project, longest first. Every field that depends on the time is redone. */

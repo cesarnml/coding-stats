@@ -37,6 +37,7 @@ describe('isOwnerOnlyRoute', () => {
       '/api/supabase/durations-by-language',
       '/api/supabase/profiles',
       '/api/supabase/summaries',
+      '/api/total-time',
       '/api/webhooks/shortcut',
       '/api/weekly-summary',
       '/login',
