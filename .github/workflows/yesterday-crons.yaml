@@ -2,7 +2,8 @@ name: Yesterday Crons
 
 on:
   schedule:
-    - cron: '01 01 * * *'
+    # Between two Today runs: both at once go over WakaTime's request limit.
+    - cron: '23 1 * * *'
   workflow_dispatch:
 
 env:
