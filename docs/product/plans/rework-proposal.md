@@ -31,7 +31,7 @@ So attribution alone is a small win. The stronger reason to track it ourselves i
 
 **To decide, in this order**
 
-1. **What is a goal?** Hours a day, a time to stop, days off, or a mix. Sunday December 27 shows why it matters: about 6.6 hours, more than half of them outside the 10:00 to 18:00 band on the chart.
+1. **What is a goal?** Hours a day, a time to stop, days off, or a mix. Sunday December 27 shows why it matters: 8 hours, 4.6 of them outside the 10:00 to 18:00 band on the chart.
 2. **Does an agent working while Cesar is away count against a goal?** It counts in the totals. Suggested for the goals: no, or a long job started before bed reads as a late night.
 3. **How does 10,000 hours sit beside a limit?** One rewards more, the other rewards stopping. Suggested: 10,000 is a distance with no deadline, and the weekly verdict is about the limits only.
 4. **Is WakaTime's data enough for those goals?** If yes, stop here. If not, build step 4 below beside WakaTime, and compare for a few weeks before switching.
