@@ -36,6 +36,17 @@ describe('resolveSummariesDateRange', () => {
     expect(rangeEnd).toBe('2024-03-15')
   })
 
+  it.each([
+    ['2024-03-15T12:00:00Z', WakaApiRange.This_Month, '2024-03-01', '2024-03-15'],
+    ['2024-03-15T12:00:00Z', WakaApiRange.Last_Month, '2024-02-01', '2024-02-29'],
+    ['2024-03-31T23:59:00Z', WakaApiRange.Last_Month, '2024-02-01', '2024-02-29'],
+    ['2024-01-01T00:00:00Z', WakaApiRange.This_Month, '2024-01-01', '2024-01-01'],
+    ['2024-01-01T00:00:00Z', WakaApiRange.Last_Month, '2023-12-01', '2023-12-31'],
+  ])('on %s, %s is the calendar month', (now, range, rangeStart, rangeEnd) => {
+    vi.setSystemTime(new Date(now))
+    expect(resolveSummariesDateRange(range, null, null)).toEqual({ rangeStart, rangeEnd })
+  })
+
   it('ends yesterday for Yesterday range', () => {
     const { rangeStart, rangeEnd } = resolveSummariesDateRange(WakaApiRange.Yesterday, null, null)
     expect(rangeStart).toBe('2024-03-14')

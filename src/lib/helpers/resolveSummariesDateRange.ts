@@ -7,18 +7,22 @@ export function resolveSummariesDateRange(
   start: string | null,
   end: string | null,
 ): { rangeStart: string; rangeEnd: string } {
-  const hasCustomRange = Boolean(start && end)
-  const rangeStart = hasCustomRange
-    ? start!
-    : dayjs()
-        .utc()
-        .subtract(WakaToShortcutApiRange[range as keyof typeof WakaToShortcutApiRange], 'd')
-        .format(DateFormat.Query)
-  const rangeEnd = hasCustomRange
-    ? end!
-    : range === WakaApiRange.Yesterday || range === WakaApiRange.Last_7_Days_From_Yesterday
-      ? dayjs().utc().subtract(1, 'd').format(DateFormat.Query)
-      : dayjs().utc().format(DateFormat.Query)
+  if (start && end) return { rangeStart: start, rangeEnd: end }
 
-  return { rangeStart, rangeEnd }
+  const [first, last] = relativeDays(range)
+  return { rangeStart: first.format(DateFormat.Query), rangeEnd: last.format(DateFormat.Query) }
+}
+
+function relativeDays(range: string) {
+  const today = dayjs.utc()
+  if (range === WakaApiRange.This_Month) return [today.startOf('month'), today]
+  if (range === WakaApiRange.Last_Month) {
+    const lastMonth = today.startOf('month').subtract(1, 'month')
+    return [lastMonth, lastMonth.endOf('month')]
+  }
+
+  const daysBack = WakaToShortcutApiRange[range as keyof typeof WakaToShortcutApiRange]
+  const endsYesterday =
+    range === WakaApiRange.Yesterday || range === WakaApiRange.Last_7_Days_From_Yesterday
+  return [today.subtract(daysBack, 'd'), endsYesterday ? today.subtract(1, 'd') : today]
 }
