@@ -2,13 +2,20 @@
   import SearchInput from '$lib/components/common/SearchInput.svelte'
   import { Url } from '$lib/constants.js'
   import { ChartColor } from '$lib/helpers/chartHelpers.js'
-  import { upsertProject } from '$lib/supabase/projects'
+  import { upsertProject, type ProjectUpsert } from '$lib/supabase/projects'
   import { project } from '$lib/stores/project.js'
 
   let { data } = $props()
 
-  const syncProject = (row: Awaited<ReturnType<typeof upsertProject>>) => {
-    if (!row) return
+  let failedProject = $state('')
+
+  const saveProject = async (patch: ProjectUpsert) => {
+    failedProject = ''
+    const row = await upsertProject(data.supabase, patch)
+    if (!row) {
+      failedProject = patch.name
+      return
+    }
     const existing = ($project ?? []).some((p) => p.name === row.name)
     if (existing) {
       project.update(row)
@@ -17,17 +24,9 @@
     }
   }
 
-  const onTrackProject = async (projectName: string) => {
-    syncProject(await upsertProject(data.supabase, { name: projectName, is_tracked: true }))
-  }
-
-  const onUnTrackProject = async (projectName: string) => {
-    syncProject(await upsertProject(data.supabase, { name: projectName, is_tracked: false }))
-  }
-
-  const onColorChange = async (projectName: string, color: string) => {
-    syncProject(await upsertProject(data.supabase, { name: projectName, color }))
-  }
+  const onTrackProject = (name: string) => saveProject({ name, is_tracked: true })
+  const onUnTrackProject = (name: string) => saveProject({ name, is_tracked: false })
+  const onColorChange = (name: string, color: string) => saveProject({ name, color })
 
   const getInputValue = (event: Event) =>
     event.target instanceof HTMLInputElement ? event.target.value : ''
@@ -37,6 +36,11 @@
 
 <div class="space-y-8">
   <SearchInput query={data.q} />
+  {#if failedProject}
+    <p role="alert" class="alert alert-error">
+      Couldn't save {failedProject}. Reload the page and try again.
+    </p>
+  {/if}
   <ul class="w-full space-y-4 px-4">
     {#each data.wakaProjects.data as { name } (name)}
       <li class="flex items-center gap-4">
