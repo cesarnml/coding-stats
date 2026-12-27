@@ -2,7 +2,7 @@
 
 @plugin 'daisyui' {
   themes:
-    synthwave,
+    synthwave --default,
     night --prefersdark;
 }
 
