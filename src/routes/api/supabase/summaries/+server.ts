@@ -1,4 +1,5 @@
 import { DefaultWakaApiRange } from '$lib/constants'
+import { mergeProjects } from '$lib/helpers/projectNames'
 import { resolveSummariesDateRange } from '$lib/helpers/resolveSummariesDateRange'
 import type { SummariesResult } from '$src/types/wakatime'
 import { json, type RequestHandler } from '@sveltejs/kit'
@@ -33,7 +34,10 @@ export const GET: RequestHandler = async ({ url, locals: { supabase } }) => {
   }
 
   const summaries = {
-    data: summariesRes.data,
+    data: (summariesRes.data as unknown as SummariesResult['data']).map((day) => ({
+      ...day,
+      projects: mergeProjects(day.projects),
+    })),
     max_date: maxDateRes.data?.[0]?.date ?? null,
   } as unknown as SummariesApiResponse
 

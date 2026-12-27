@@ -1,3 +1,4 @@
+import { renameProjects } from '$lib/helpers/projectNames'
 import { DateFormat } from '$lib/helpers/timeHelpers'
 import type { DurationsResult } from '$src/types/wakatime'
 import { error, json, type RequestHandler } from '@sveltejs/kit'
@@ -21,7 +22,8 @@ export const GET: RequestHandler = async ({ url, locals: { supabase } }) => {
       .eq('date', date)
       .single()
     if (durations) {
-      return json(durations as SupabaseDuration)
+      const day = durations as unknown as SupabaseDuration
+      return json({ ...day, data: renameProjects(day.data ?? []) })
     }
     return json({ data: [] })
   } catch (err) {
