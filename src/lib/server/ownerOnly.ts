@@ -1,4 +1,5 @@
 import { Url } from '$lib/constants'
+import { findDateRange, withDateRange } from '$lib/helpers/dateRange'
 import { json, redirect, type RequestEvent } from '@sveltejs/kit'
 
 const OWNER_PAGES = [Url.Projects, Url.Iterations]
@@ -37,5 +38,6 @@ export async function guardOwnerOnly(event: RequestEvent): Promise<Response | un
   if (await event.locals.getIsOwner()) return
 
   if (isApi(routeId)) return json({ message: 'Unauthorized' }, { status: 401 })
-  redirect(303, Url.Home)
+  // Keep the dates: a visitor who opens a project from the dashboard comes back to the same ones.
+  redirect(303, withDateRange(Url.Home, findDateRange(event.url)))
 }

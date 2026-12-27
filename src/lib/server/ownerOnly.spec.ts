@@ -13,9 +13,10 @@ const routeIds = [
   ),
 ]
 
-const eventFor = (id: string | null, { isOwner = false, isSubRequest = false } = {}) =>
+const eventFor = (id: string | null, { isOwner = false, isSubRequest = false, search = '' } = {}) =>
   ({
     route: { id },
+    url: new URL(`http://localhost/${search}`),
     isSubRequest,
     locals: { getIsOwner: vi.fn().mockResolvedValue(isOwner) },
   }) as unknown as RequestEvent
@@ -61,6 +62,15 @@ describe('guardOwnerOnly', () => {
       })
     },
   )
+
+  it('keeps the dates when it sends a visitor home', async () => {
+    const event = eventFor('/projects/[projectName]', {
+      search: '?start=2026-12-20&end=2026-12-26',
+    })
+    await expect(guardOwnerOnly(event)).rejects.toMatchObject({
+      location: '/?start=2026-12-20&end=2026-12-26',
+    })
+  })
 
   it('lets the owner through', async () => {
     expect(

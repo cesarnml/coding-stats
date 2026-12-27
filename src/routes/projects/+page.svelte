@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { page } from '$app/stores'
   import SearchInput from '$lib/components/common/SearchInput.svelte'
   import { Url } from '$lib/constants.js'
   import { ChartColor } from '$lib/helpers/chartHelpers.js'
+  import { findDateRange, withDateRange } from '$lib/helpers/dateRange'
   import { upsertProject, type ProjectUpsert } from '$lib/supabase/projects'
   import { project } from '$lib/stores/project.js'
 
@@ -54,7 +56,7 @@
         </div>
         <a
           class="link-hover link mr-auto line-clamp-1 text-ellipsis font-semibold text-neutral-content"
-          href={Url.ProjectDetail(name)}>{name}</a
+          href={withDateRange(Url.ProjectDetail(name), findDateRange($page.url))}>{name}</a
         >
         {#if isTracked(name)}
           <button class="btn-sm btn" type="button" onclick={() => onUnTrackProject(name)}

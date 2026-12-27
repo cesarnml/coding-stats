@@ -1,19 +1,16 @@
-import { ApiEndpoint, DefaultWakaApiRange } from '$lib/constants'
+import { ApiEndpoint } from '$lib/constants'
 import { buildSummariesUrl } from '$lib/helpers/buildSummariesUrl'
+import { getDateRange } from '$lib/helpers/dateRange'
 import type { PageServerLoad } from './$types'
 import type { SupabaseDuration } from './api/supabase/durations/+server'
 import type { SummariesApiResponse } from './api/supabase/summaries/+server'
 
 export const load: PageServerLoad = async ({ fetch, url, locals: { getProfile } }) => {
   const profile = await getProfile()
-  const wakaRange = url.searchParams.get('range') ?? DefaultWakaApiRange
-  const range = profile?.range ?? wakaRange
-  const start = url.searchParams.get('start')
-  const end = url.searchParams.get('end')
-  const summariesUrl = buildSummariesUrl(range, start, end)
+  const dateRange = getDateRange(url, profile?.range)
 
   const [summariesResponse, durationsResponse, durationsByLanguageResponse] = await Promise.all([
-    fetch(summariesUrl),
+    fetch(buildSummariesUrl(dateRange)),
     fetch(ApiEndpoint.SupabaseDurations),
     fetch(ApiEndpoint.SupabaseDurationsByLanguage),
   ])
@@ -22,5 +19,5 @@ export const load: PageServerLoad = async ({ fetch, url, locals: { getProfile } 
   const durations = (await durationsResponse.json()) as SupabaseDuration
   const durationsByLanguage = (await durationsByLanguageResponse.json()) as SupabaseDuration
 
-  return { summaries, durations, durationsByLanguage }
+  return { dateRange, summaries, durations, durationsByLanguage }
 }

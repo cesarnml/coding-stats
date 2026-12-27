@@ -8,9 +8,6 @@ export const WakaSliceBy = {
   Machine: 'machine',
 } as const
 
-export const WakaApiRangePrompt = 'Pick a range'
-export type WakaApiRangePrompt = typeof WakaApiRangePrompt
-
 export const WakaApiRange = {
   Today: 'Today',
   Yesterday: 'Yesterday',

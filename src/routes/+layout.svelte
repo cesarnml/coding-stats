@@ -1,12 +1,10 @@
 <script lang="ts">
   import { dev } from '$app/environment'
-  import { goto, invalidate } from '$app/navigation'
+  import { invalidate } from '$app/navigation'
   import { page } from '$app/stores'
   import Footer from '$lib/components/Footer.svelte'
   import Navbar from '$lib/components/Navbar/Navbar.svelte'
   import PageTransition from '$lib/components/PageTransition.svelte'
-  import { WakaApiRangePrompt } from '$lib/constants'
-  import { selectedRange } from '$lib/stores/selectedRange'
   import { profile } from '$lib/stores/profile'
   import { injectAnalytics } from '@vercel/analytics/sveltekit'
   import { onMount } from 'svelte'
@@ -52,21 +50,6 @@
       }
     })
     return () => subscription.unsubscribe()
-  })
-
-  $effect(() => {
-    if (
-      typeof window !== 'undefined' &&
-      $selectedRange &&
-      $selectedRange !== WakaApiRangePrompt &&
-      !$profile
-    ) {
-      const url = new URL(window.location.href)
-      if (url.searchParams.get('range') !== $selectedRange) {
-        url.searchParams.set('range', $selectedRange)
-        goto(url, { replaceState: true, keepFocus: true })
-      }
-    }
   })
 </script>
 

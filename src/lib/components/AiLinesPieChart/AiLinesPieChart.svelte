@@ -11,7 +11,7 @@
   let { summaries, title = 'AI vs Human Lines' }: { summaries: SummariesResult; title?: string } =
     $props()
 
-  let chartRef: HTMLDivElement
+  let chartRef = $state<HTMLDivElement>()
   let chart: echarts.ECharts
 
   const slices = $derived(computeAiLinesSlices(summaries))
@@ -33,7 +33,7 @@
 
   $effect(() => {
     if (!chartRef) return
-    if (!chart) chart = echarts.init(chartRef, 'dark', { renderer: 'svg' })
+    if (chart?.getDom() !== chartRef) chart = echarts.init(chartRef, 'dark', { renderer: 'svg' })
     if (option) chart.setOption(option)
   })
 </script>

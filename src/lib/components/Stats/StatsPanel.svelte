@@ -4,8 +4,8 @@
   import first from 'lodash/first'
   import StatPanelItem from './StatPanelItem.svelte'
   import { createProjectList, getTopLanguage } from './statHelpers'
-  import { Url, WakaApiRange } from '$lib/constants'
-  import { selectedRange } from '$lib/stores/selectedRange'
+  import { Url } from '$lib/constants'
+  import { isSingleDay, withDateRange, type DateRange } from '$lib/helpers/dateRange'
   import {
     computeAverageSeconds,
     computeHolidayCount,
@@ -14,8 +14,9 @@
 
   let {
     summaries,
+    dateRange,
     showFullPanel = false,
-  }: { summaries: SummariesResult; showFullPanel?: boolean } = $props()
+  }: { summaries: SummariesResult; dateRange: DateRange; showFullPanel?: boolean } = $props()
 
   const NO_TOP_PROJECT_MESSAGE = 'N/A'
 
@@ -28,10 +29,6 @@
   const topProject = $derived(
     showFullPanel ? (first(projectList)?.name ?? NO_TOP_PROJECT_MESSAGE) : NO_TOP_PROJECT_MESSAGE,
   )
-
-  const isSingleDay = $derived(
-    ([WakaApiRange.Today, WakaApiRange.Yesterday] as string[]).includes($selectedRange),
-  )
 </script>
 
 <div class="overflow-x-auto">
@@ -39,7 +36,7 @@
     <StatPanelItem title="Total Hours" icon="mdi:clock-outline" label="clock">
       {formatTime(totalSeconds) || 'N/A'}
     </StatPanelItem>
-    {#if !isSingleDay}
+    {#if !isSingleDay(dateRange)}
       <StatPanelItem title="Daily Average" icon="material-symbols:bar-chart-rounded" label="chart">
         {formatTime(averageSeconds)}
       </StatPanelItem>
@@ -57,7 +54,7 @@
         icon="material-symbols:folder-outline-rounded"
         label="folder"
       >
-        <a class="link-hover link" href="{Url.ProjectDetail(topProject)}?range={$selectedRange}"
+        <a class="link-hover link" href={withDateRange(Url.ProjectDetail(topProject), dateRange)}
           >{topProject}</a
         >
       </StatPanelItem>

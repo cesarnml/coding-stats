@@ -11,27 +11,13 @@
   import ScatterPlot from '$lib/components/ScatterPlot/ScatterPlot.svelte'
   import StatsPanel from '$lib/components/Stats/StatsPanel.svelte'
   import Treemap from '$lib/components/Treemap/Treemap.svelte'
-  import {
-    ApiEndpoint,
-    WakaApiRange,
-    WakaToShortcutApiRange,
-    type ValueOf,
-  } from '$lib/constants.js'
-  import { buildSummariesUrl } from '$lib/helpers/buildSummariesUrl'
-  import { DateFormat } from '$lib/helpers/timeHelpers.js'
-  import { customDateRange } from '$lib/stores/customDateRange'
-  import { loading } from '$lib/stores/loading.js'
-  import { selectedRange } from '$lib/stores/selectedRange.js'
-  import dayjs from 'dayjs'
-  import { onMount } from 'svelte'
+  import { isSingleDay } from '$lib/helpers/dateRange'
 
   let { data } = $props()
 
-  let summariesOverride = $state<typeof data.summaries | null>(null)
-  let storiesOverride = $state<typeof data.stories | null>(null)
-
-  const summaries = $derived(summariesOverride ?? data.summaries)
-  const stories = $derived(storiesOverride ?? data.stories)
+  const summaries = $derived(data.summaries)
+  const stories = $derived(data.stories)
+  const dateRange = $derived(data.dateRange)
   const available_branches = $derived(
     summaries.data
       ? [
@@ -41,42 +27,6 @@
         ]
       : [],
   )
-
-  onMount(() => {
-    if (data.profile?.range && data.profile.range !== $selectedRange) {
-      selectedRange.set(data.profile.range as ValueOf<WakaApiRange>)
-    }
-  })
-
-  const onWakaRange = async () => {
-    const shortcutRange =
-      $selectedRange === WakaApiRange.Custom && $customDateRange.start && $customDateRange.end
-        ? dayjs($customDateRange.end).diff(dayjs($customDateRange.start), 'd')
-        : WakaToShortcutApiRange[$selectedRange as keyof typeof WakaToShortcutApiRange]
-    loading.on()
-    try {
-      const summariesUrl = buildSummariesUrl(
-        $selectedRange,
-        $customDateRange.start,
-        $customDateRange.end,
-        $page.params.projectName,
-      )
-      const responses = await Promise.all([
-        fetch(summariesUrl),
-        fetch(
-          `${ApiEndpoint.SearchStories}?query=has:branch moved:${dayjs()
-            .subtract(shortcutRange, 'd')
-            .format(DateFormat.Query)}..*`,
-        ),
-      ])
-      summariesOverride = await responses[0].json()
-      storiesOverride = await responses[1].json()
-    } catch (err) {
-      console.error('Failed to fetch project data:', err)
-    } finally {
-      loading.off()
-    }
-  }
 </script>
 
 <div class="space-y-4 px-2 md:px-4">
@@ -86,15 +36,15 @@
     >
       {$page.params.projectName}
     </h1>
-    <DateRangeSelect onwakarange={onWakaRange} />
+    <DateRangeSelect {dateRange} />
   </div>
-  <StatsPanel {summaries} />
+  <StatsPanel {summaries} {dateRange} />
   <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
-    {#if $selectedRange !== WakaApiRange.Today && $selectedRange !== WakaApiRange.Yesterday}
+    {#if !isSingleDay(dateRange)}
       <LineChart {summaries} title="Coding Activity" />
     {/if}
     <PieChart {summaries} title="Languages" />
-    {#if $selectedRange !== WakaApiRange.Today && $selectedRange !== WakaApiRange.Yesterday}
+    {#if !isSingleDay(dateRange)}
       <WeekdaysBarChart {summaries} />
     {/if}
     <StackedBarChart {summaries} itemsType="categories" title="Coding Activity by Category" />

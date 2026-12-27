@@ -10,7 +10,7 @@
 
   let { summaries, title }: { summaries: SummariesResult; title: string } = $props()
 
-  let chartRef: HTMLDivElement
+  let chartRef = $state<HTMLDivElement>()
   let chart: echarts.ECharts
 
   const hasData = $derived((summaries.data?.length ?? 0) > 0)
@@ -32,7 +32,7 @@
 
   $effect(() => {
     if (!chartRef) return
-    if (!chart) chart = echarts.init(chartRef, 'dark', { renderer: 'svg' })
+    if (chart?.getDom() !== chartRef) chart = echarts.init(chartRef, 'dark', { renderer: 'svg' })
     chart.setOption(option)
   })
 </script>

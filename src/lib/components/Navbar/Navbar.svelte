@@ -7,7 +7,6 @@
   import NinjaSpinner from '../common/NinjaSpinner.svelte'
   import { navigating } from '$app/stores'
   import { fade } from 'svelte/transition'
-  import { loading } from '$lib/stores/loading'
   import logo from '$lib/assets/images/logo.webp'
 
   $effect(() => {
@@ -33,7 +32,7 @@
         />
       </NavLogo>
     </div>
-    {#if $navigating || $loading}
+    {#if $navigating}
       <div class="navbar-center relative h-12" transition:fade>
         <NinjaSpinner />
       </div>

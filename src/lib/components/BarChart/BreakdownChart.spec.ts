@@ -1,7 +1,10 @@
 import { render, screen } from '@testing-library/svelte'
 import BreakdownChart from './BreakdownChart.svelte'
+import type { DateRange } from '$lib/helpers/dateRange'
 import { summaries } from '$src/mocks/testData'
 import userEvent from '@testing-library/user-event'
+
+const dateRange: DateRange = { range: 'Last 7 Days', start: '2026-12-22', end: '2026-12-28' }
 
 describe('BreakdownChart', () => {
   const user = userEvent.setup()
@@ -9,6 +12,7 @@ describe('BreakdownChart', () => {
   it('no filter ', async () => {
     const props = {
       summaries,
+      dateRange,
       title: 'Title',
     }
     render(BreakdownChart, props)
@@ -26,6 +30,7 @@ describe('BreakdownChart', () => {
   it('yes filter', async () => {
     const props = {
       summaries,
+      dateRange,
       title: 'Title',
       isFiltered: false,
     }

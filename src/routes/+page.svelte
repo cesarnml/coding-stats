@@ -12,21 +12,14 @@
   import AiLinesPieChart from '$lib/components/AiLinesPieChart/AiLinesPieChart.svelte'
   import AiTokenBarChart from '$lib/components/AiTokenBarChart/AiTokenBarChart.svelte'
   import TimelineChart from '$lib/components/TimelineChart/TimelineChart.svelte'
-  import { WakaApiRange, type ValueOf } from '$lib/constants'
-  import { buildSummariesUrl } from '$lib/helpers/buildSummariesUrl'
-  import { customDateRange } from '$lib/stores/customDateRange'
-  import { loading } from '$lib/stores/loading'
-  import { selectedRange } from '$lib/stores/selectedRange'
+  import { isSingleDay } from '$lib/helpers/dateRange'
   import { fromNow } from '$lib/helpers/timeHelpers'
-  import { onMount } from 'svelte'
   import type { PageData } from './$types'
-  import { invalidate } from '$app/navigation'
 
   let { data }: { data: PageData } = $props()
 
-  let summariesOverride = $state<typeof data.summaries | null>(null)
-
-  const summaries = $derived(summariesOverride ?? data.summaries)
+  const summaries = $derived(data.summaries)
+  const dateRange = $derived(data.dateRange)
   const maxDate = $derived(summaries.max_date ?? null)
   const latestUpdateCandidates = $derived(
     [data.durations?.updated_at, data.durationsByLanguage?.updated_at, maxDate].filter(
@@ -61,25 +54,6 @@
       },
     ),
   )
-
-  onMount(() => {
-    if (data.profile?.range && data.profile.range !== $selectedRange) {
-      selectedRange.set(data.profile.range as ValueOf<WakaApiRange>)
-      invalidate('supabase:signin')
-    }
-  })
-
-  const onWakaRange = async () => {
-    loading.on()
-    try {
-      const url = buildSummariesUrl($selectedRange, $customDateRange.start, $customDateRange.end)
-      summariesOverride = await fetch(url).then((response) => response.json())
-    } catch (err) {
-      console.error('Failed to fetch summaries:', err)
-    } finally {
-      loading.off()
-    }
-  }
 </script>
 
 <svelte:head>
@@ -93,9 +67,9 @@
         <p class="text-xs text-base-content/50">Updated {maxDateFormatted}</p>
       {/if}
     </div>
-    <DateRangeSelect onwakarange={onWakaRange} />
+    <DateRangeSelect {dateRange} />
   </div>
-  <StatsPanel {summaries} showFullPanel />
+  <StatsPanel {summaries} {dateRange} showFullPanel />
   <AiStatPanel {aiStats} />
   <ActivityChart durations={data.durations} itemType="project" />
   <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -103,18 +77,18 @@
     <AiTokenBarChart {summaries} />
   </div>
   <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-    <BreakdownChart {summaries} title="Project Breakdown" />
-    {#if $selectedRange !== WakaApiRange.Today && $selectedRange !== WakaApiRange.Yesterday}
+    <BreakdownChart {summaries} {dateRange} title="Project Breakdown" />
+    {#if !isSingleDay(dateRange)}
       <WeekdaysBarChart {summaries} />
     {/if}
     <StackedBarChart {summaries} itemsType="projects" title="Coding Time By Project" />
     <StackedBarChart {summaries} itemsType="categories" title="Coding Time By Category" />
     <PieChart {summaries} title="Languages" />
-    {#if $selectedRange !== WakaApiRange.Today && $selectedRange !== WakaApiRange.Yesterday}
+    {#if !isSingleDay(dateRange)}
       <DailyGauge {summaries} title="Discipline Gauge" />
     {/if}
     <TimelineChart durations={data.durations} itemType="project" />
     <TimelineChart durations={data.durationsByLanguage} itemType="language" />
   </div>
-  <ProjectList {summaries} />
+  <ProjectList {summaries} {dateRange} />
 </div>

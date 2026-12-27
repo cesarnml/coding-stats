@@ -20,6 +20,7 @@ describe('Home', () => {
     )
 
     const data = {
+      dateRange: { range: 'Last 30 Days', start: '2026-11-29', end: '2026-12-28' },
       summaries,
       durations: supabaseDuration,
       durationsByLanguage: supabaseDuration,

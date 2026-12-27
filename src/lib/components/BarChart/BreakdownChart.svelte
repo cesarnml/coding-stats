@@ -1,5 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation'
+  import { withDateRange, type DateRange } from '$lib/helpers/dateRange'
   import type { SummariesResult } from '$src/types/wakatime'
   import * as echarts from 'echarts'
   import { onMount } from 'svelte'
@@ -19,13 +20,19 @@
 
   let {
     summaries,
+    dateRange,
     title,
     isFiltered: _isFiltered = true,
-  }: { summaries: SummariesResult; title: string; isFiltered?: boolean } = $props()
+  }: {
+    summaries: SummariesResult
+    dateRange: DateRange
+    title: string
+    isFiltered?: boolean
+  } = $props()
 
   let isFiltered = $state(_isFiltered)
 
-  let chartRef: HTMLDivElement
+  let chartRef = $state<HTMLDivElement>()
   let chart: echarts.ECharts
 
   const hasData = $derived((summaries.data?.length ?? 0) > 0)
@@ -58,7 +65,7 @@
     })
 
     chart.on('click', (params) => {
-      goto(Url.ProjectDetail(params.name))
+      goto(withDateRange(Url.ProjectDetail(params.name), dateRange))
     })
 
     return () => {
@@ -73,10 +80,10 @@
       theme: 'light',
       animation: 'scale',
     })
-    if (!chart) {
+    if (chart?.getDom() !== chartRef) {
       chart = echarts.init(chartRef, 'dark', { renderer: 'svg' })
       chart.on('click', (params) => {
-        goto(Url.ProjectDetail(params.name))
+        goto(withDateRange(Url.ProjectDetail(params.name), dateRange))
       })
     }
     chart.setOption(option)

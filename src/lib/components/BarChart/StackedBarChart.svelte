@@ -19,7 +19,7 @@
     itemsType,
   }: { summaries: SummariesResult; title: string; itemsType: 'categories' | 'projects' } = $props()
 
-  let chartRef: HTMLDivElement
+  let chartRef = $state<HTMLDivElement>()
   let chart: echarts.ECharts
 
   const hasData = $derived((summaries.data?.length ?? 0) > 0)

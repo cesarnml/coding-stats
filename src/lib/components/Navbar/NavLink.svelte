@@ -1,7 +1,11 @@
 <script lang="ts">
   import { goto } from '$app/navigation'
   import { page } from '$app/stores'
+  import { Url } from '$lib/constants'
+  import { findDateRange, withDateRange } from '$lib/helpers/dateRange'
   import { dropdown } from '$lib/stores/dropdown'
+
+  const followsDateRange = (path: string) => path === Url.Home || path === Url.Projects
 
   let { label, url, isLarge = false }: { label: string; url: string; isLarge?: boolean } = $props()
 </script>
@@ -14,7 +18,7 @@
   class:text-base={!isLarge}
   type="button"
   onclick={async () => {
-    await goto(url)
+    await goto(followsDateRange(url) ? withDateRange(url, findDateRange($page.url)) : url)
     dropdown.close()
   }}
   >{label}

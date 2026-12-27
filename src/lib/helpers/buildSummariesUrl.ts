@@ -1,20 +1,12 @@
 import { ApiEndpoint } from '$lib/constants'
+import type { DateRange } from '$lib/helpers/dateRange'
 
 export function buildSummariesUrl(
-  range: string,
-  start: string | null,
-  end: string | null,
+  { start, end }: Pick<DateRange, 'start' | 'end'>,
   project?: string,
 ): string {
   const endpoint = project ? ApiEndpoint.SupabaseProjectSummaries : ApiEndpoint.SupabaseSummaries
-
-  if (range === 'Custom' && start && end) {
-    const params = new URLSearchParams({ start, end })
-    if (project) params.set('project', project)
-    return `${endpoint}?${params}`
-  }
-
-  const params = new URLSearchParams({ range })
+  const params = new URLSearchParams({ start, end })
   if (project) params.set('project', project)
   return `${endpoint}?${params}`
 }
