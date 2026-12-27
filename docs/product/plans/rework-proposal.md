@@ -6,7 +6,36 @@ Status: step 1 and the blog half of step 3 were built on 2026-12-28. The rest is
 - `/api/weekly-summary?end=YYYY-MM-DD` gives the week for the blog: project names and hours, and whether the week is final.
 - `/api/total-time?project=a&project=b` gives all the time WakaTime has counted, overall and per project, for the 10,000-hour line on the blog and the totals on the stand-up. `null` means WakaTime was still counting.
 - The nightly job also repairs any of the last seven days that an earlier run missed.
-- The stand-up shows no hours. Its "no stats" rule stays, and it goes out before the day's final numbers are in.
+- The stand-up shows each project's total so far, saved with the edition that morning. It doesn't show hours per day.
+- The blog also shows the progress to 10,000 hours and the week's rank in Thailand on WakaTime.
+
+## Decisions waiting: our own tracking and the burnout goals
+
+Raised by Cesar on 2026-12-28. Nothing here is approved to build. The two belong together: the goals say what has to be measured, and that decides whether WakaTime is enough.
+
+**The idea.** Record heartbeats on the Mac in SQLite, clean them up there, then save each day's totals in the free Supabase database that already feeds this site. Agents open scratch folders and small one-off repos that WakaTime files as separate projects. We know which project started them, so we can do that better.
+
+**Settled**
+
+- Hours with agents count as Cesar's hours, in every total. His words: "it's kind of like the same thing".
+- Project names and hours may be public. File names and branches may not.
+
+**What we know about WakaTime's numbers** (week of December 20 to 26)
+
+- The total holds up: 73 hours, with no overlapping sessions counted twice, and Cesar says it feels right.
+- 47 of the 73 hours have no language ("Other"). WakaTime's leaderboard leaves them out, so it shows 24.7.
+- 4.9 hours (7%) ended up in "Odds and ends". That's the most our own tracking could move to the right project.
+- Media Claw's saved days add up to 176 hours, but WakaTime's own total says 166. Unexplained. The stand-up uses WakaTime's total.
+
+So attribution alone is a small win. The stronger reason to track it ourselves is the goals: when Cesar was working, as opposed to an agent carrying on without him.
+
+**To decide, in this order**
+
+1. **What is a goal?** Hours a day, a time to stop, days off, or a mix. Sunday December 27 shows why it matters: about 6.6 hours, more than half of them outside the 10:00 to 18:00 band on the chart.
+2. **Does an agent working while Cesar is away count against a goal?** It counts in the totals. Suggested for the goals: no, or a long job started before bed reads as a late night.
+3. **How does 10,000 hours sit beside a limit?** One rewards more, the other rewards stopping. Suggested: 10,000 is a distance with no deadline, and the weekly verdict is about the limits only.
+4. **Is WakaTime's data enough for those goals?** If yes, stop here. If not, build step 4 below beside WakaTime, and compare for a few weeks before switching.
+5. **Who sees the verdict?** Suggested: private first.
 
 ## Why rework it
 
@@ -58,7 +87,7 @@ A dashboard only tells you afterwards. A nudge at the end of the day needs somet
 Coding Stats publishes one compact summary per day and per week: hours by project, time inside and outside the chosen hours, and the verdict. Both sites read that and nothing else.
 
 - **Blog:** a chart of the week's hours by project on each Sunday entry, saved with the entry so it never changes later.
-- **Stand-up:** yesterday's hours beside each project. Its design rules currently say no stats, so that needs a decision first.
+- **Stand-up:** each project's total so far, saved that morning.
 - **Links back:** each links to the matching day or week in Coding Stats.
 
 Hours are context, not a score. A 20-minute fix can matter more than a 10-hour slog.
@@ -116,9 +145,9 @@ A requirement for building it and for running it.
 **To decide**
 
 1. What are the goals: hours per day, allowed times, days off, or all three?
-2. Does an agent working while you're away count as your time? Suggested: no, show it separately.
+2. Decided 2026-12-28: agent time counts in the totals. Whether it counts against a goal is still open (see "Decisions waiting").
 3. Is the weekly verdict public or private? Suggested: private first.
-4. Should the stand-up show hours, given its "no stats" rule?
+4. Decided 2026-12-28: the stand-up shows each project's total so far, and nothing else.
 5. Is "customizable by the host" about people running their own copy, or several people sharing one site? Suggested: own copy only.
 6. Which project names should merge?
 
@@ -131,4 +160,4 @@ A requirement for building it and for running it.
 
 ## Suggested first session
 
-Decide which names merge and what the goals are, then build step 1 only. Before planning step 4, answer the first two "to find out" questions with a short, read-only look at the Mac.
+Step 1 is built. Go through "Decisions waiting" in order, starting with the goals. Before planning step 4, answer the first two "to find out" questions with a short, read-only look at the Mac.
